@@ -1,7 +1,6 @@
 # Настройка SSH-доступа к GitHub
 
 **Кострюков Илья** · Программная инженерия · 23.12.2026  
-Преподаватель — Михаил Меркушов  
 [Репозиторий работы](https://github.com/ikostryukov/github-ssh-lab)
 
 Цель работы — настроить доступ к GitHub по SSH на macOS и проверить, получится ли отправить изменения без повторного ввода пароля.
@@ -18,7 +17,7 @@ git version 2.50.1 (Apple Git-155)
 ~~~
 
 Обе команды вывели версии программ, поэтому ничего устанавливать не пришлось.
-Создали пару ключей Ed25519. При создании ключа дважды ввели парольную фразу.
+Создали пару ключей Ed25519. Для защиты приватного ключа дважды ввели один и тот же пароль.
 
 ~~~bash
 ssh-keygen -t ed25519 -C github-ssh-lab -f ~/.ssh/id_ed25519
@@ -45,7 +44,7 @@ pbcopy < ~/.ssh/id_ed25519.pub
 
 В GitHub открыли Settings → SSH and GPG keys → New SSH key. Выбрали Authentication Key, вставили содержимое файла и нажали Add SSH key.
 
-Чтобы проверить, какой ключ принял GitHub, сравнили его отпечаток с отпечатком файла на Mac. Из подробного вывода SSH оставили название алгоритма и отпечаток принятого ключа.
+Чтобы проверить, какой ключ принял GitHub, сравнили его отпечаток с отпечатком файла на ПК. Из подробного вывода SSH оставили название алгоритма и отпечаток принятого ключа.
 
 ~~~console
 $ ssh-keygen -lf ~/.ssh/id_ed25519.pub
@@ -67,7 +66,7 @@ Hi ikostryukov! You've successfully authenticated, but GitHub does not provide s
 
 ## 4. Клонирование и отправка изменений
 
-Создали на GitHub пустой репозиторий и скопировали его на Mac. Для команд Git включили режим BatchMode, который запрещает SSH запрашивать пароль.
+Создали на GitHub пустой репозиторий и скопировали его на свой ПК. Для команд Git включили режим BatchMode, который запрещает SSH запрашивать пароль.
 
 ~~~console
 $ git clone git@github.com:ikostryukov/github-ssh-lab.git
@@ -85,3 +84,24 @@ origin	git@github.com:ikostryukov/github-ssh-lab.git (push)
 git add README.md
 git commit -m "Добавить отчёт о настройке SSH"
 ~~~
+
+Отправили коммит в ветку main и сравнили его номер на компьютере и на GitHub.
+
+~~~console
+$ git log -1 --oneline
+afb9cdf Добавить отчёт о настройке SSH
+$ git push -u origin main
+To github.com:ikostryukov/github-ssh-lab.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+$ git rev-parse HEAD
+afb9cdfb0087b724d34b54b4656119cbaf690632
+$ git ls-remote origin refs/heads/main
+afb9cdfb0087b724d34b54b4656119cbaf690632	refs/heads/main
+~~~
+
+Оба значения совпали. [Первый коммит](https://github.com/ikostryukov/github-ssh-lab/commit/afb9cdfb0087b724d34b54b4656119cbaf690632) появился в репозитории. Результат проверки добавили в отчёт вторым коммитом.
+
+## Вывод
+
+Мы настроили доступ к GitHub по SSH. Пароль понадобился для загрузки приватного ключа в агент. При клонировании репозитория и отправке коммита Git пароль не запрашивал.
